@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ROUTES } from "./routes";
+import { redirects } from "../src/content/redirects";
 
 /** Every internal link and image on every page must resolve. External links are not fetched. */
 test("internal links and images resolve", async ({ page, request, baseURL }) => {
@@ -39,4 +40,16 @@ test("in-page anchors point at real sections", async ({ page }) => {
     missing.push(...bad.map((id) => `${route}#${id}`));
   }
   expect(missing).toEqual([]);
+});
+
+/** Redirects (src/content/redirects.ts): from an offline URL to a live page. */
+test("redirects go from an offline URL to a live page", async ({ request }) => {
+  const problems: string[] = [];
+  for (const r of redirects) {
+    if (ROUTES.includes(r.from)) problems.push(`${r.from} is still a live page, so it can't redirect.`);
+    if (!ROUTES.includes(r.to.split(/[?#]/)[0])) problems.push(`${r.from} redirects to ${r.to}, which isn't a live page.`);
+    const res = await request.get(r.from, { maxRedirects: 0 });
+    if (![307, 308].includes(res.status())) problems.push(`${r.from} returned ${res.status()}, not a redirect.`);
+  }
+  expect(problems).toEqual([]);
 });
