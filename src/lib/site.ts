@@ -8,7 +8,7 @@ export type NavItem = { href: string; label: string; lhb?: boolean };
 export const SERVICES: (NavItem & { blurb: string })[] = [
   { href: "/rentals", label: "Load bank rentals", blurb: "Load banks, with optional on-site technicians" },
   { href: "/asset-management", label: "Asset management", blurb: "Storage, upkeep, and shipping for owned units" },
-  { href: "/commissioning-bundle", label: "Commissioning bundle", blurb: "One proposal with Bravo Zulu Cx" },
+  { href: "/commissioning-bundle", label: "Commissioning bundle ", blurb: "One proposal with Bravo Zulu Cx" },
 ];
 
 /** Old single-file hash routes, redirected to real paths (see components/HashRedirect.tsx). */
