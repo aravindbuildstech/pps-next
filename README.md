@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Patriot Power Services website: Next.js version
 
-## Getting Started
+A Next.js rebuild of the single-file prototype in `../pps-site/index.html` (v48). That file and the Vercel preview stay untouched. This version has **not** been deployed.
 
-First, run the development server:
+## Stack
+- Next.js 16 App Router (Turbopack, `cacheComponents`), React, TypeScript
+- Tailwind CSS v4. Theme tokens are in `src/app/globals.css`. One plain CSS file holds the SVG art classes: `src/components/lhb/lhb-art.css`
+- GSAP for scroll reveals (`src/components/ScrollReveals.tsx`)
+- Forms post to a Server Action (`src/app/actions.ts`, `submitLead`). It is a HubSpot stub for now.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Run
+```sh
+npm install
+npx next dev -p 3008      # 3005 to 3007 are used by other sites
+npx next build            # production build
 ```
+Review mode (shows placeholders and Verify tags): add `?review=1`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Routes
+The old hash routes are now real paths:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Path | What it is |
+|---|---|
+| `/` | Home |
+| `/liquid-heat-bank` | Liquid Heat Bank™ |
+| `/lhb-one-pager` | One-pager |
+| `/case-study` | Case study |
+| `/rentals` | Rentals |
+| `/commissioning-bundle` | Commissioning bundle |
+| `/asset-management` | Asset management |
+| `/equipment` | Equipment |
+| `/equipment/[liquid-heat-bank\|lc20\|2805]` | One equipment unit |
+| `/about` | About |
+| `/contact` | Contact |
+| `/accessibility` | Accessibility |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Old links like `/#rentals` are sent to the new paths (`HASH_ROUTES` in `src/lib/site.ts`, handled in `ClientEffects.tsx`).
 
-## Learn More
+## Flags and content
+- `LHB_LIVE` is in `src/lib/flags.ts`. When it is false, the Liquid Heat Bank™ routes get `noindex`, and the Liquid Heat Bank™ content is hidden.
+- Equipment units are in `src/lib/units.ts`, leaders in `src/lib/leaders.ts`, and the accessibility report data in `src/lib/a11y-report.ts`.
+- The project rules in `../pps-site/CLAUDE.md` still apply: copy, accessibility, brand, and deploy only when Bret says so.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Not carried over from the prototype
+- The Design v2 switch for Home (`?v=2`), the H1 previews, and the review notes toggle
+- View Transitions between pages, and the hero zoom on page entry
+- The Marker.io feedback widget
