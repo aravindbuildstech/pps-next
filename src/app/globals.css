@@ -1,26 +1,294 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Review-mode variant: `review:block` applies only with ?review=1 (body.review). */
+@custom-variant review (&:where(body.review *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Font roles (next/font/local sets the --font-* variables on <html>) */
+  --font-display: var(--font-bebas), "Oswald", Impact, sans-serif;
+  --font-cond: var(--font-oswald), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-inter), Helvetica, Arial, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
+@theme {
+  /* Brand palette */
+  --color-ink: #1a1a1a;
+  --color-ink-2: #232323;
+  --color-near-black: #111;
+  --color-red: #ab2526;
+  --color-red-dk: #8e1e1f;
+  --color-red-hl: #c42a2c; /* red words in hero headlines */
+  --color-red-line: #d8383a; /* active nav underline */
+  --color-gray: #b3b0b0;
+  --color-soft: #e6e4e4; /* body text on dark */
+  --color-nav: #d6d3d3;
+  --color-paper: #f4f3f1;
+  --color-muted: #4a4a4a;
+  --color-slate: #242830; /* dark content sections */
+  --color-slate-raised: #2c313a;
+  --color-line-slate: #7d828c;
+  --color-card-line: #cfcccc;
+  --color-step-blue: #1f6fd1; /* step circles, white numbers 4.94:1 */
+  --color-brand-blue: #3b9eff; /* blue line art only */
+  --color-line-dk: rgb(255 255 255 / 0.14);
+  --color-line-lt: rgb(26 26 26 / 0.22);
+
+  /* Radii: cards and dialogs 10px, buttons and fields 4px */
+  --radius-card: 10px;
+  --radius-btn: 4px;
+  --radius-field: 4px;
+
+  /* Fluid type */
+  --text-h1: clamp(2.875rem, 1.84rem + 3.68vw, 4.6rem);
+  --text-h2: clamp(2.3rem, 1.15rem + 2.99vw, 3.45rem);
+  --text-h3f: clamp(1.84rem, 1.38rem + 1.15vw, 2.3rem);
+  --text-h3: 1.725rem;
+  --text-stat: clamp(1.84rem, 1.15rem + 1.84vw, 2.3rem);
+  --text-lede: 1.25rem;
+  --text-body: 1.0625rem;
+  --text-card: 0.9375rem;
+  --text-label: 0.875rem;
+
+  --ease-brand: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --head-h: 68px;
+  --dots-size: 17px;
+  --dots-light: radial-gradient(circle at center, rgb(179 176 176 / 0.2) 1.1px, rgb(179 176 176 / 0) 1.45px);
+  --dots-dark: radial-gradient(circle at center, rgb(255 255 255 / 0.07) 1.1px, rgb(255 255 255 / 0) 1.45px);
+}
+@media (min-width: 1024px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --head-h: 80px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+    font-synthesis: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    color: var(--color-ink);
+    background: #fff;
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: 0.005em;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: var(--text-h2);
+  }
+  h3 {
+    font-size: var(--text-h3);
+    letter-spacing: 0.01em;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  section {
+    scroll-margin-top: var(--head-h);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: #fff;
+  }
+  main:focus {
+    outline: none;
+  }
+  sup.reg {
+    position: static;
+    font-size: 0.55em;
+    line-height: 0;
+    vertical-align: super;
+    font-weight: inherit;
+    letter-spacing: 0;
+  }
+  dialog::backdrop {
+    background: rgb(12 15 22 / 0.62);
+  }
+}
+
+/* Centered content column: 1200px, 20px gutters, 32px from 768px */
+@utility wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (min-width: 768px) {
+    padding-inline: 32px;
+  }
+}
+
+/* Static dot textures */
+@utility tex-dots-dark {
+  background-image: var(--dots-dark);
+  background-size: var(--dots-size) var(--dots-size);
+  background-position: center top;
+  @media (forced-colors: active) {
+    background-image: none;
+  }
+}
+@utility tex-dots-light {
+  background-image: var(--dots-light);
+  background-size: var(--dots-size) var(--dots-size);
+  background-position: center top;
+  @media (forced-colors: active) {
+    background-image: none;
+  }
+}
+
+/* Three-bar eyebrow mark (the logo's speed lines) */
+@utility mark-bars {
+  display: inline-block;
+  position: relative;
+  top: -1px;
+  width: 14px;
+  height: 13px;
+  flex: none;
+  background: var(--color-red);
+  mask: repeating-linear-gradient(to bottom, #000 0 3px, transparent 3px 5px);
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+/* Underlined text link (no arrows on PPS) */
+@utility link-line {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  border-bottom: 2px solid currentColor;
+  transition: color 0.15s ease;
+}
+
+/* Review mode (?review=1): placeholders and Verify tags */
+.review-only,
+.verify,
+.ph-tag {
+  display: none !important;
+}
+body.review .review-only {
+  display: revert !important;
+}
+body.review .verify,
+body.review .ph-tag {
+  display: inline-block !important;
+}
+.verify {
+  font-size: 0.625rem;
+  font-weight: 700;
+  border: 1px dashed currentColor;
+  border-radius: 4px;
+  padding: 1px 4px;
+  margin-left: 6px;
+  vertical-align: 2px;
+}
+.ph-tag {
+  font: 700 0.6875rem/1.2 var(--font-cond);
+  background: #fff;
+  color: var(--color-ink);
+  border: 1.5px dashed var(--color-ink);
+  padding: 3px 7px;
+  border-radius: 6px;
+  vertical-align: middle;
+}
+
+/* Scroll reveal helpers (components/ScrollReveals.tsx): eyebrow mask sweep and headline line wrappers */
+.gs-mask {
+  mask-image: linear-gradient(90deg, #000 var(--gs-m, 100%), transparent calc(var(--gs-m, 100%) + var(--gs-e, 0px)));
+}
+.gs-line {
+  font-kerning: normal;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+}
+@media print {
+  [data-gs] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Native dialog open/close easing */
+dialog.pps-dialog {
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s var(--ease-out-soft),
+    overlay 0.2s allow-discrete,
+    display 0.2s allow-discrete;
+}
+dialog.pps-dialog[open] {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  dialog.pps-dialog[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.pps-dialog {
+    transition: none;
+  }
+}
+
+/* Reveal footer (ClientEffects): main slides up off the pinned footer */
+html.foot-reveal #main {
+  position: relative;
+  z-index: 1;
+  background: #fff;
+}
+html.foot-reveal #site-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 0;
+}
+
+/* Back to top arrow flick; header quote button hides while the footer is on screen */
+@keyframes flick {
+  0% { transform: translateY(0); }
+  45% { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+html.foot-in [data-head-cta] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.foot-in [data-head-cta] { transition: none; }
 }
