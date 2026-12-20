@@ -1,0 +1,66 @@
+{
+  "$comment": "Website guardrails settings. Developer-only. The check always reads this file from main, so editing it in a pull request has no effect until a developer merges it. See docs/site-change.md.",
+
+  "developers": ["aravindbuildstech"],
+
+  "allowed": [
+    "src/content/**",
+    "src/app/**",
+    "src/components/**",
+    "public/**",
+    "src/lib/leaders.ts",
+    "src/lib/units.ts",
+    "src/lib/site.ts"
+  ],
+
+  "blocked": [
+    "src/app/layout.tsx",
+    "src/app/actions.ts",
+    "src/app/**/route.ts",
+    "src/app/**/route.tsx",
+    "src/app/**/route.js",
+    "src/app/accessibility/**",
+    "src/components/contact/**",
+    "src/components/quote.tsx",
+    "src/components/form.tsx",
+    "src/components/Rich.tsx",
+    "src/lib/flags.ts",
+    "src/lib/a11y-report.ts",
+    "src/middleware.ts",
+    "src/proxy.ts",
+    "src/content/_archive/README.md"
+  ],
+
+  "blockedCode": [
+    { "pattern": "[\"']use server[\"']", "why": "server code" },
+    { "pattern": "process\\.env", "why": "environment settings or keys" },
+    { "pattern": "\\bfetch\\s*\\(", "why": "a call to another service" },
+    { "pattern": "XMLHttpRequest|new WebSocket|sendBeacon", "why": "a call to another service" },
+    { "pattern": "\\beval\\s*\\(|new Function\\s*\\(", "why": "running code from text" },
+    { "pattern": "<script|next/script", "why": "a third-party script (analytics, tracking, chat widgets)" },
+    { "pattern": "<iframe", "why": "an embedded third-party page" },
+    { "pattern": "dangerouslySetInnerHTML", "why": "raw HTML" },
+    { "pattern": "@import\\s+url\\(\\s*[\"']?https?:", "why": "a stylesheet from another site" }
+  ],
+
+  "largeChange": {
+    "maxPages": 3,
+    "shrinkPercent": 40,
+    "siteWideFiles": {
+      "src/lib/site.ts": "the main navigation",
+      "src/content/shared.ts": "the footer and copy shared by several pages",
+      "src/app/globals.css": "colors, fonts and spacing for every page",
+      "src/components/SiteHeader.tsx": "the header on every page",
+      "src/components/SiteFooter.tsx": "the footer on every page"
+    },
+    "confirmText": "I confirm this large change"
+  },
+
+  "images": {
+    "extensions": [".webp", ".avif", ".jpg", ".jpeg", ".png", ".svg", ".gif"],
+    "videoExtensions": [".mp4", ".webm"],
+    "blockedExtensions": [".bmp", ".tif", ".tiff", ".heic", ".heif", ".psd", ".raw"],
+    "maxKB": 500,
+    "videoMaxKB": 10240
+  }
+}

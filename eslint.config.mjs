@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Archived pages are offline and are checked again when restored (see docs/site-change.md).
+    "src/app/_archive/**",
+    "src/content/_archive/**",
   ]),
 ]);
 

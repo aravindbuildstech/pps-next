@@ -1,0 +1,82 @@
+name: Website guardrails
+
+# pull_request_target runs this workflow, and the check script, from the base branch (main), never from
+# the pull request. A pull request therefore can't edit or switch off the check that judges it.
+# Safety: the pull request's files are only read with git. Nothing from it is installed or run.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: guardrails-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  guardrails:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the base branch (trusted)
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch the pull request (read only)
+        run: git fetch --no-tags origin "refs/pull/${{ github.event.pull_request.number }}/head:refs/remotes/pr/head"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Run the guardrails check
+        id: check
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          REPORT: guardrails-report.md
+        run: node scripts/guardrails/check.mjs
+
+      - name: Post the report on the pull request
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- guardrails-report -->")) | .id' | head -n1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@guardrails-report.md > /dev/null
+          else
+            gh pr comment "$PR" --repo "$REPO" --body-file guardrails-report.md
+          fi
+
+      - name: Label large changes
+        if: always()
+        env:
+          LARGE: ${{ steps.check.outputs.large }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh label create "Large change" --repo "$REPO" --color D93F0B --description "Needs the large-change confirmation" --force > /dev/null
+          if [ "$LARGE" = "true" ]; then
+            gh api -X POST "repos/$REPO/issues/$PR/labels" -f "labels[]=Large change" > /dev/null
+          else
+            gh api -X DELETE "repos/$REPO/issues/$PR/labels/Large%20change" > /dev/null 2>&1 || true
+          fi
+
+      - name: Pass or fail
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "::error::The guardrails check found things to fix. See the report on the pull request."
+          exit 1
