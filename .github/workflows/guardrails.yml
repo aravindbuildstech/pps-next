@@ -29,7 +29,12 @@ jobs:
           persist-credentials: false
 
       - name: Fetch the pull request (read only)
-        run: git fetch --no-tags origin "refs/pull/${{ github.event.pull_request.number }}/head:refs/remotes/pr/head"
+        # The token is used for this one fetch and isn't saved (persist-credentials is off above).
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: git fetch --no-tags "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "refs/pull/${PR}/head:refs/remotes/pr/head"
 
       - uses: actions/setup-node@v5
         with:
@@ -53,6 +58,9 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |
+          if [ ! -s guardrails-report.md ]; then
+            printf '<!-- guardrails-report -->\n## 🛡️ Website guardrails\n\n❌ The check could not run. A developer needs to look at the "Website guardrails" run log.\n' > guardrails-report.md
+          fi
           id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- guardrails-report -->")) | .id' | head -n1)
           if [ -n "$id" ]; then
             gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@guardrails-report.md > /dev/null
