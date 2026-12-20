@@ -17,7 +17,7 @@ Run these and compare with the minimum versions:
 
 | Tool | Check | Minimum | Why |
 |---|---|---|---|
-| Node.js | `node -v` | 20.9 | Runs the website |
+| Node.js | `node -v` | 20.9 (22 recommended) | Runs the website |
 | npm | `npm -v` | 10 | Installs the website's packages (comes with Node.js) |
 | Git | `git --version` | any recent | Downloads and submits changes |
 | GitHub CLI (optional) | `gh --version` | any recent | Easier sign-in to GitHub |
@@ -26,9 +26,9 @@ Run these and compare with the minimum versions:
 
 Pick the line for the person's computer:
 
-- **Mac:** if Homebrew is installed (`brew -v`): `brew install node@20 git gh`. Otherwise, use the installers from https://nodejs.org (LTS) and https://git-scm.com.
+- **Mac:** if Homebrew is installed (`brew -v`): `brew install node@22 git gh`. Otherwise, use the installers from https://nodejs.org (LTS) and https://git-scm.com.
 - **Windows:** `winget install OpenJS.NodeJS.LTS Git.Git GitHub.cli`. Afterwards, close and reopen the terminal so the new tools are found.
-- **Linux:** use the system package manager, or https://nodejs.org for Node.js 20 or newer.
+- **Linux:** use the system package manager, or https://nodejs.org for Node.js 22 (LTS).
 
 Run Step 1 again to confirm.
 
