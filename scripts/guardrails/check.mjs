@@ -24,7 +24,8 @@ const AUTHOR = (process.env.PR_AUTHOR || "").toLowerCase();
 const BODY = process.env.PR_BODY || "";
 const REPORT = process.env.REPORT || "guardrails-report.md";
 
-const git = (args, opts = {}) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, ...opts });
+// core.quotePath=false: file names with accents or special spaces (Mac screenshots) come back as plain text.
+const git = (args, opts = {}) => execFileSync("git", ["-c", "core.quotePath=false", ...args], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, ...opts });
 const tryGit = (args, opts) => {
   try {
     return git(args, opts);
@@ -49,6 +50,7 @@ const globRe = (g) =>
         .replace(/\u0000/g, "(?:.*/)?")
         .replace(/\u0001/g, ".*") +
       "$",
+    "i", // photo.JPG counts as .jpg
   );
 const allowed = config.allowed.map(globRe);
 const blocked = config.blocked.map(globRe);
@@ -206,6 +208,8 @@ for (const c of changes) {
   if (!img.extensions.includes(ext)) continue;
   if (kb > img.maxKB) mustFix.push(`\`${c.path}\` is ${kb} KB, over the ${img.maxKB} KB limit (big images slow the site on phones). Run \`npm run images\`.`);
   if ([".jpg", ".jpeg", ".png"].includes(ext)) notes.push(`\`${c.path}\` could be smaller as WebP. Run \`npm run images\`.`);
+  if (ext === ".svg" && /<script|\bon[a-z]+\s*=|javascript:|<foreignObject/i.test(showAt(HEAD, c.path)))
+    mustFix.push(`\`${c.path}\` is an SVG with code inside it, which could run on the website. Export it again as a plain SVG, or use a WebP image.`);
   if (ext !== ".svg") {
     const head = execFileSync("git", ["show", `${HEAD}:${c.path}`], { maxBuffer: 256 * 1024 * 1024 }).subarray(0, 256 * 1024).toString("latin1");
     if (/Exif\u0000\u0000|eXIf|EXIF/.test(head)) mustFix.push(`\`${c.path}\` contains hidden photo data, which can include where the photo was taken. Run \`npm run images\` to remove it.`);
@@ -353,9 +357,11 @@ if (stdFiles.length) {
       if (!/^[A-Z][A-Za-z0-9]*$/.test(name)) suggest(c.path, 0, "5.3", "is a new component file. Name it in PascalCase, like `RateCard.tsx`.");
       if (/export default/.test(fileAt(c.path))) suggest(c.path, 0, "5.3", "uses `export default`. Use a named export: `export function RateCard`.");
     }
-    if (c.path.startsWith("public/") && !/^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+)+$/.test(c.path.split("/").pop()))
-      suggest(c.path, 0, "6.2", "Name image files in lowercase words with dashes, like `rentals-crew-on-site.webp`.");
   }
+}
+for (const c of changes) {
+  if (c.status === "A" && c.path.startsWith("public/") && !/^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+)+$/.test(c.path.split("/").pop()))
+    suggest(c.path, 0, "6.2", "Name image files in lowercase words with dashes, like `rentals-crew-on-site.webp`.");
 }
 
 // ---------- report ----------
