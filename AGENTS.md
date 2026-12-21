@@ -20,7 +20,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 **First time on this computer, or the project won't run? Follow `SETUP.md` first.**
 
-**For every change, follow the step-by-step process in `docs/site-change.md`.** It covers what's in scope, when to ask questions, the "Are you sure?" check for big changes, archiving and restoring pages, images, and submitting. The person you're helping is usually not technical: use plain words.
+**For every change, follow the step-by-step process in `docs/site-change.md`.** It covers what's in scope, when to ask questions, the "Are you sure?" check for big changes, archiving and restoring pages, images, and submitting. The person you're helping is usually not technical: use plain words, and keep every reply short with the answer first (see "How to reply" in that file).
 
 This is the Patriot Power Services marketing site (Next.js 16, React 19, Tailwind CSS 4). People on the marketing team ask their AI agents to change copy and design. Every change goes through a pull request, gets a preview link, and is approved by a person before it reaches production. Follow these rules.
 
