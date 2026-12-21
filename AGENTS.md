@@ -22,6 +22,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 **For every change, follow the step-by-step process in `docs/site-change.md`.** It covers what's in scope, when to ask questions, the "Are you sure?" check for big changes, archiving and restoring pages, images, and submitting. The person you're helping is usually not technical: use plain words, and keep every reply short with the answer first (see "How to reply" in that file).
 
+**When you change code (`.tsx`, `.ts`, `.css`), follow `docs/coding-standards.md`** and check your work against its checklist before submitting.
+
 This is the Patriot Power Services marketing site (Next.js 16, React 19, Tailwind CSS 4). People on the marketing team ask their AI agents to change copy and design. Every change goes through a pull request, gets a preview link, and is approved by a person before it reaches production. Follow these rules.
 
 ## Workflow

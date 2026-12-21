@@ -139,7 +139,7 @@ When submitting a big change, tick **`- [x] I confirm this large change`** in th
 ## Step 5: Make the change
 
 - **Copy:** edit the strings in `src/content/<page>.ts`. Follow `src/content/README.md` for the markup (links, highlights, `{verify}`). Liquid Heat Bank™ always has ™.
-- **Layout:** edit `src/app/<page>/page.tsx`. Keep all words in the content file, not in the page file. Use the existing components and design tokens (see `AGENTS.md`).
+- **Layout:** edit `src/app/<page>/page.tsx`, following `docs/coding-standards.md` (start from its model files). Keep all words in the content file, not in the page file.
 - **New page:** create `src/app/<url>/page.tsx` and `src/content/<url>.ts` by copying a similar page. Give it a `meta.title`. Link to it from the navigation or a related page if the person wants.
 - **Renamed URL:** move the page folder, then add a redirect from the old URL to the new one in `src/content/redirects.ts` with `permanent: true`. Update links that point to the old URL.
 
@@ -195,13 +195,14 @@ Never generate images of equipment, sites, or people with AI, and never take ima
    git fetch origin
    git merge -X ours origin/main
    ```
-2. **Run the checks:** `npm run check`. If something fails, fix it and run them again. If you can't fix it, explain the problem to the person in plain words.
-3. **Commit** under the person's own name (Git uses their settings from `SETUP.md`), with a clear one-line message.
-4. **Push and open a pull request** using the template in `.github/pull_request_template.md`. Fill in:
+2. **Check your code** against the checklist at the end of `docs/coding-standards.md` and fix what you find (if you changed any `.tsx`, `.ts` or `.css`). Tell the person in one line, for example "Tidied 2 things to match the site's standards."
+3. **Run the checks:** `npm run check`. If something fails, fix it and run them again. If you can't fix it, explain the problem to the person in plain words.
+4. **Commit** under the person's own name (Git uses their settings from `SETUP.md`), with a clear one-line message.
+5. **Push and open a pull request** using the template in `.github/pull_request_template.md`. Fill in:
    - what changed and which pages, in plain words;
    - **Images:** each new image, its source, and any warning the person chose to ignore;
    - tick **`- [x] I confirm this large change`** only if the person confirmed in Step 4.
-5. Tell the person, using the "Submitted" shape in "How to reply".
+6. Tell the person, using the "Submitted" shape in "How to reply".
 
 Nothing goes straight to the live site. If the person asks for that, explain that every change goes to staging first so it can be checked.
 
@@ -214,3 +215,4 @@ Nothing goes straight to the live site. If the person asks for that, explain tha
 | "Cancel my submission" | Close the pull request. Nothing reaches staging. |
 | "What's the status?" | Check the pull request: the guardrails report, the checks, and whether it's merged (on staging). Explain in plain words. |
 | A check failed | Read the guardrails report or the failing check, fix what it asks, push again. |
+| The report has 💡 suggestions | They don't block. Apply them if the person agrees (offer in one line), or if they ask. |
