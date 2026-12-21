@@ -1,5 +1,5 @@
 {
-  "$comment": "Website guardrails settings. Developer-only. The check always reads this file from main, so editing it in a pull request has no effect until a developer merges it. See docs/site-change.md.",
+  "$comment": "Website guardrails settings. public/ allows only media and PDFs (HEIC, TIFF and similar are allowed here so the image check can explain how to convert them). Developer-only. The check always reads this file from main, so editing it in a pull request has no effect until a developer merges it. See docs/site-change.md.",
 
   "developers": ["aravindbuildstech"],
 
@@ -7,7 +7,23 @@
     "src/content/**",
     "src/app/**",
     "src/components/**",
-    "public/**",
+    "public/**/*.webp",
+    "public/**/*.avif",
+    "public/**/*.jpg",
+    "public/**/*.jpeg",
+    "public/**/*.png",
+    "public/**/*.gif",
+    "public/**/*.svg",
+    "public/**/*.mp4",
+    "public/**/*.webm",
+    "public/**/*.pdf",
+    "public/**/*.heic",
+    "public/**/*.heif",
+    "public/**/*.tif",
+    "public/**/*.tiff",
+    "public/**/*.bmp",
+    "public/**/*.psd",
+    "public/**/*.raw",
     "src/lib/leaders.ts",
     "src/lib/units.ts",
     "src/lib/site.ts"
@@ -15,6 +31,11 @@
 
   "blocked": [
     "src/app/layout.tsx",
+    "src/app/robots.*",
+    "src/app/sitemap.*",
+    "src/app/manifest.*",
+    "src/app/**/opengraph-image.*",
+    "src/app/**/twitter-image.*",
     "src/app/actions.ts",
     "src/app/**/route.ts",
     "src/app/**/route.tsx",
@@ -34,6 +55,9 @@
   "blockedCode": [
     { "pattern": "[\"']use server[\"']", "why": "server code" },
     { "pattern": "process\\.env", "why": "environment settings or keys" },
+    { "pattern": "from\\s+[\"'](node:)?(fs|fs/promises|child_process|os|net|http|https|dns|vm|worker_threads|cluster|process|v8|inspector)[\"']", "why": "code that reads files or runs programs on the build computer" },
+    { "pattern": "\\brequire\\s*\\(|\\bimport\\s*\\(", "why": "code loaded in a way the checks can't see" },
+    { "pattern": "\\brobots\\s*:", "why": "a search-engine setting (robots)" },
     { "pattern": "\\bfetch\\s*\\(", "why": "a call to another service" },
     { "pattern": "XMLHttpRequest|new WebSocket|sendBeacon", "why": "a call to another service" },
     { "pattern": "\\beval\\s*\\(|new Function\\s*\\(", "why": "running code from text" },

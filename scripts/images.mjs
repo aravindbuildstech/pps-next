@@ -8,7 +8,7 @@
  *   - removes hidden photo data (camera details, and the location where the photo was taken)
  *   - updates references to the old file name in src/
  *
- * With no files given, it handles new or edited images in public/ that haven't been committed yet.
+ * With no files given, it handles images added or edited on this branch, committed or not.
  * Images that are already fine (WebP, no hidden data, not too wide or too big) are skipped, and a file is
  * never replaced by a bigger one. SVG files and videos are left alone.
  */
@@ -23,7 +23,7 @@ const RASTER = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif", ".tif
 
 const git = (args) => {
   try {
-    return execFileSync("git", args, { encoding: "utf8" });
+    return execFileSync("git", ["-c", "core.quotePath=false", ...args], { encoding: "utf8" });
   } catch {
     return "";
   }
@@ -31,7 +31,8 @@ const git = (args) => {
 
 function changedImages() {
   const files = new Set([
-    ...git(["diff", "--name-only", "--diff-filter=AM", "HEAD", "--", "public"]).split("\n"),
+    // Images added since this branch started (committed or not). Images that are already fine get skipped.
+    ...git(["diff", "--name-only", "--diff-filter=AM", git(["merge-base", "origin/main", "HEAD"]).trim() || "HEAD", "--", "public"]).split("\n"),
     ...git(["ls-files", "--others", "--exclude-standard", "--", "public"]).split("\n"),
   ]);
   return [...files].filter((f) => f && RASTER.has(extname(f).toLowerCase()));
