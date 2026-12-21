@@ -262,19 +262,25 @@ for (const c of changes.filter((x) => x.status === "M" && !isArchivePath(x.path)
 }
 
 // ---------- report ----------
+// Most important first: the verdict, then what to fix (numbered), then what to do next. Details below.
 const out = ["<!-- guardrails-report -->", "## 🛡️ Website guardrails", ""];
-out.push(mustFix.length ? `❌ **${mustFix.length} thing${mustFix.length > 1 ? "s" : ""} to fix before this can go to staging.**` : "✅ **All guardrails passed.**");
-if (isDeveloper) out.push("", `_Submitted by a developer (${AUTHOR}): scope rules are shown as notes, not blocks._`);
-const section = (title, items) => items.length && out.push("", `### ${title}`, ...items.map((i) => `- ${i}`));
-section("❌ Must fix", mustFix);
+if (mustFix.length) {
+  out.push(`❌ **${mustFix.length} thing${mustFix.length > 1 ? "s" : ""} to fix before this can go to staging:**`, "");
+  mustFix.forEach((m, i) => out.push(`${i + 1}. ${m}`));
+  out.push("", '**Next:** fix these and push again. Or ask your AI: _"Fix the problems in the guardrails report and update my submission."_');
+} else {
+  out.push(`✅ **All guardrails passed.**${large.length ? " Large change confirmed." : ""}`);
+}
+const section = (title, items) => items.length && out.push("", `#### ${title}`, ...items.map((i) => `- ${i}`));
 if (large.length) {
-  out.push("", `### ⚠️ Large change ${confirmed ? "(confirmed ✅)" : "(needs confirmation)"}`, ...large.map((i) => `- ${i}`));
-  if (!confirmed) out.push("", `To go ahead, edit the description and tick: \`- [x] ${lc.confirmText}\``);
+  section(`⚠️ Why this is a large change${confirmed ? " (confirmed ✅)" : ""}`, large);
+  if (!confirmed) out.push("", `To confirm, edit the description and tick: \`- [x] ${lc.confirmText}\``);
 }
 section("📄 Pages", pages);
 section("🔢 Numbers changed (reviewer: check these facts)", facts);
 section("ℹ️ Replaces recent edits by someone else (latest change wins)", replaced);
 section("📝 Notes", notes);
+if (isDeveloper) out.push("", `_Submitted by a developer (${AUTHOR}): scope rules are shown as notes, not blocks._`);
 writeFileSync(REPORT, out.join("\n") + "\n");
 if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `large=${large.length > 0}\n`);
 console.log(out.join("\n"));
